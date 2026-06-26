@@ -36,7 +36,7 @@ public class DashboardService : IDashboardService
         var entradasMes = transacoesMes.Where(t => t.Tipo == TipoTransacao.Entrada).Sum(t => t.Valor);
         var saidasMes = transacoesMes.Where(t => t.Tipo == TipoTransacao.Saida).Sum(t => t.Valor);
 
-        // GrÃ¡fico Ãºltimos 6 meses
+        // Gráfico últimos 6 meses
         var meses = new string[6];
         var entradasArr = new decimal[6];
         var saidasArr = new decimal[6];
@@ -54,7 +54,7 @@ public class DashboardService : IDashboardService
             saidasArr[idx] = transacoesMesAtual.Where(t => t.Tipo == TipoTransacao.Saida).Sum(t => t.Valor);
         }
 
-        // GrÃ¡fico de pizza por categoria
+        // Gráfico de pizza por categoria
         var categorias = await _db.Categorias.Where(c => c.UsuarioId == usuarioId).ToListAsync();
         var despesasPorCategoria = transacoesMes
             .Where(t => t.Tipo == TipoTransacao.Saida)
@@ -70,7 +70,7 @@ public class DashboardService : IDashboardService
             .Select(d => categorias.FirstOrDefault(c => c.Id == d.CategoriaId)?.Cor ?? "#6b7280")
             .ToArray();
 
-        // Ãšltimas 5 transaÃ§Ãµes
+        // Últimas 5 transações
         var ultimasTransacoes = await _db.Transacoes
             .Include(t => t.Conta)
             .Include(t => t.Categoria)
