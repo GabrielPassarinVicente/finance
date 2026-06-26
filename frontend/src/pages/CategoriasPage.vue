@@ -50,9 +50,9 @@ async function excluir(id) {
 </script>
 
 <template>
-  <div class="p-6 space-y-6">
+  <div class="p-4 md:p-6 space-y-6">
     <div class="flex items-center justify-between">
-      <h1 class="text-2xl font-bold text-gray-900 dark:text-white">Categorias</h1>
+      <h1 class="text-xl md:text-2xl font-bold text-gray-900 dark:text-white">Categorias</h1>
       <button class="btn-primary" @click="abrirNovo">+ Nova Categoria</button>
     </div>
 

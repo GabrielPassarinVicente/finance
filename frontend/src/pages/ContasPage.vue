@@ -61,9 +61,9 @@ function formatarMoeda(v) {
 </script>
 
 <template>
-  <div class="p-6 space-y-6">
+  <div class="p-4 md:p-6 space-y-6">
     <div class="flex items-center justify-between">
-      <h1 class="text-2xl font-bold text-gray-900 dark:text-white">Contas</h1>
+      <h1 class="text-xl md:text-2xl font-bold text-gray-900 dark:text-white">Contas</h1>
       <button class="btn-primary" @click="abrirNovo">+ Nova Conta</button>
     </div>
 
@@ -75,8 +75,25 @@ function formatarMoeda(v) {
         </template>
         <template #acoes="{ row }">
           <div class="flex gap-2 justify-end">
-            <button @click="abrirEditar(row)" class="text-indigo-600 hover:text-indigo-800 dark:text-indigo-400 text-sm">Editar</button>
+            <button @click="abrirEditar(row)" class="text-blue-600 hover:text-blue-800 dark:text-blue-400 text-sm">Editar</button>
             <button @click="confirmando = row.id" class="text-red-600 hover:text-red-800 dark:text-red-400 text-sm">Excluir</button>
+          </div>
+        </template>
+        <template #mobile-card="{ row }">
+          <div class="px-4 py-3.5 flex items-center justify-between gap-2">
+            <div>
+              <p class="text-sm font-medium text-gray-900 dark:text-white">{{ row.nome }}</p>
+              <p class="text-xs text-gray-400 mt-0.5">{{ row.banco }} · {{ tiposNome[row.tipo] }}</p>
+            </div>
+            <div class="text-right shrink-0">
+              <p class="text-sm font-bold" :class="row.saldoAtual >= 0 ? 'text-green-600' : 'text-red-500'">
+                {{ formatarMoeda(row.saldoAtual) }}
+              </p>
+              <div class="flex gap-3 mt-1 justify-end">
+                <button @click="abrirEditar(row)" class="text-xs text-blue-600 font-medium">Editar</button>
+                <button @click="confirmando = row.id" class="text-xs text-red-500 font-medium">Excluir</button>
+              </div>
+            </div>
           </div>
         </template>
       </AppTable>

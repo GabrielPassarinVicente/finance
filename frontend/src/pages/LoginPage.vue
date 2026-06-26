@@ -24,10 +24,10 @@ async function entrar() {
 </script>
 
 <template>
-  <div class="min-h-screen bg-gradient-to-br from-indigo-50 to-purple-50 dark:from-gray-900 dark:to-gray-800 flex items-center justify-center p-4">
+  <div class="min-h-screen bg-gradient-to-br from-blue-50 to-purple-50 dark:from-gray-900 dark:to-gray-800 flex items-center justify-center p-4">
     <div class="w-full max-w-sm">
       <div class="text-center mb-8">
-        <h1 class="text-3xl font-bold text-indigo-600 dark:text-indigo-400">💰 FinanceFlow</h1>
+        <h1 class="text-3xl font-bold text-blue-600 dark:text-blue-400">💰 FinanceFlow</h1>
         <p class="text-gray-500 dark:text-gray-400 mt-2">Controle financeiro inteligente</p>
       </div>
       <div class="card">
@@ -50,7 +50,7 @@ async function entrar() {
         </form>
         <p class="text-center text-sm text-gray-500 dark:text-gray-400 mt-4">
           Não tem conta?
-          <RouterLink to="/cadastro" class="text-indigo-600 dark:text-indigo-400 font-medium hover:underline">Cadastre-se</RouterLink>
+          <RouterLink to="/cadastro" class="text-blue-600 dark:text-blue-400 font-medium hover:underline">Cadastre-se</RouterLink>
         </p>
       </div>
     </div>

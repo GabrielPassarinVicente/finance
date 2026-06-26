@@ -77,9 +77,9 @@ function formatarData(d) {
 </script>
 
 <template>
-  <div class="p-6 space-y-6">
+  <div class="p-4 md:p-6 space-y-6">
     <div class="flex items-center justify-between">
-      <h1 class="text-2xl font-bold text-gray-900 dark:text-white">Relatórios</h1>
+      <h1 class="text-xl md:text-2xl font-bold text-gray-900 dark:text-white">Relatórios</h1>
       <button v-if="transacoes.length" @click="exportarCSV" class="btn-secondary">⬇ Exportar CSV</button>
     </div>
 
@@ -140,6 +140,22 @@ function formatarData(d) {
         <template #status="{ value }">
           <AppBadge :label="statusNome[value]"
             :color="value === 0 ? 'green' : value === 1 ? 'yellow' : 'blue'" />
+        </template>
+        <template #mobile-card="{ row }">
+          <div class="px-4 py-3.5 flex items-center justify-between gap-2">
+            <div class="min-w-0">
+              <p class="text-sm font-medium text-gray-900 dark:text-white truncate">{{ row.descricao }}</p>
+              <p class="text-xs text-gray-400 mt-0.5">{{ row.categoriaNome }} · {{ formatarData(row.data) }}</p>
+              <p class="text-xs text-gray-400">{{ formasPagNome[row.formaPagamento] }}</p>
+            </div>
+            <div class="text-right shrink-0">
+              <p class="text-sm font-bold" :class="row.tipo === 0 ? 'text-green-600' : 'text-red-500'">
+                {{ row.tipo === 0 ? '+' : '-' }}{{ formatarMoeda(row.valor) }}
+              </p>
+              <AppBadge :label="statusNome[row.status]"
+                :color="row.status === 0 ? 'green' : row.status === 1 ? 'yellow' : 'blue'" />
+            </div>
+          </div>
         </template>
       </AppTable>
     </div>

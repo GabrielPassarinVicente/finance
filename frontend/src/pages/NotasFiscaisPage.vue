@@ -74,9 +74,9 @@ function formatarData(d) {
 </script>
 
 <template>
-  <div class="p-6 space-y-6">
+  <div class="p-4 md:p-6 space-y-6">
     <div class="flex items-center justify-between">
-      <h1 class="text-2xl font-bold text-gray-900 dark:text-white">Notas Fiscais</h1>
+      <h1 class="text-xl md:text-2xl font-bold text-gray-900 dark:text-white">Notas Fiscais</h1>
       <button class="btn-primary" @click="abrirNovo">+ Registrar NF</button>
     </div>
 
@@ -104,6 +104,21 @@ function formatarData(d) {
         <template #transacaoDescricao="{ value }">{{ value || '—' }}</template>
         <template #acoes="{ row }">
           <button @click="excluir(row.id)" class="text-red-600 hover:text-red-800 text-sm">Excluir</button>
+        </template>
+        <template #mobile-card="{ row }">
+          <div class="px-4 py-3.5 flex items-center justify-between gap-2">
+            <div class="min-w-0">
+              <p class="text-sm font-medium text-gray-900 dark:text-white">NF {{ row.numeroNF }}</p>
+              <p class="text-xs text-gray-400 mt-0.5 truncate">{{ row.fornecedor }}</p>
+              <p class="text-xs text-gray-400">{{ formatarData(row.dataEmissao) }}</p>
+            </div>
+            <div class="text-right shrink-0">
+              <p class="text-sm font-bold text-gray-700 dark:text-gray-200">{{ formatarMoeda(row.valorTotal) }}</p>
+              <div class="flex gap-3 mt-1 justify-end">
+                <button @click="excluir(row.id)" class="text-xs text-red-500 font-medium">Excluir</button>
+              </div>
+            </div>
+          </div>
         </template>
       </AppTable>
     </div>

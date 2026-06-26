@@ -105,9 +105,9 @@ function formatarMoeda(v) {
 </script>
 
 <template>
-  <div class="p-6 space-y-6">
+  <div class="p-4 md:p-6 space-y-6">
     <div class="flex items-center justify-between">
-      <h1 class="text-2xl font-bold text-gray-900 dark:text-white">Cartões</h1>
+      <h1 class="text-xl md:text-2xl font-bold text-gray-900 dark:text-white">Cartões</h1>
       <button class="btn-primary" @click="abrirNovo">+ Novo Cartão</button>
     </div>
 
@@ -121,9 +121,28 @@ function formatarMoeda(v) {
         <template #diaVencimento="{ value }">Dia {{ value }}</template>
         <template #acoes="{ row }">
           <div class="flex flex-wrap gap-2 justify-end">
-            <button @click="abrirFaturaAtual(row)" class="text-indigo-600 dark:text-indigo-400 text-sm">Fatura</button>
+            <button @click="abrirFaturaAtual(row)" class="text-blue-600 dark:text-blue-400 text-sm">Fatura</button>
             <button @click="abrirHistorico(row)" class="text-blue-600 dark:text-blue-400 text-sm">Histórico</button>
             <button @click="abrirEditar(row)" class="text-gray-600 dark:text-gray-400 text-sm">Editar</button>
+          </div>
+        </template>
+        <template #mobile-card="{ row }">
+          <div class="px-4 py-3.5">
+            <div class="flex justify-between items-start">
+              <div>
+                <p class="text-sm font-medium text-gray-900 dark:text-white">{{ row.nome }}</p>
+                <p class="text-xs text-gray-400 mt-0.5">{{ bandeirasNome[row.bandeira] }} · Vence dia {{ row.diaVencimento }}</p>
+              </div>
+              <div class="text-right shrink-0">
+                <p class="text-xs text-gray-400">Limite</p>
+                <p class="text-sm font-bold text-gray-700 dark:text-gray-200">{{ formatarMoeda(row.limiteTotal) }}</p>
+              </div>
+            </div>
+            <div class="flex gap-3 mt-2">
+              <button @click="abrirFaturaAtual(row)" class="text-xs text-blue-600 font-medium">Fatura</button>
+              <button @click="abrirHistorico(row)" class="text-xs text-blue-600 font-medium">Histórico</button>
+              <button @click="abrirEditar(row)" class="text-xs text-gray-600 font-medium">Editar</button>
+            </div>
           </div>
         </template>
       </AppTable>
