@@ -20,7 +20,7 @@ public class UploadsController : BaseController
 
         var ext = Path.GetExtension(file.FileName).ToLowerInvariant();
         if (!_allowedExtensions.Contains(ext))
-            return BadRequest(ApiResponse<object>.Fail("Tipo não permitido. Use jpg, png, webp ou pdf."));
+            return BadRequest(ApiResponse<object>.Fail("Tipo não permitido. Use jpg, jpeg, png, webp ou pdf."));
 
         var dir = Path.Combine("/app/uploads", UsuarioId.ToString());
         Directory.CreateDirectory(dir);
