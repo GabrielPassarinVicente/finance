@@ -1,6 +1,5 @@
 <script setup>
-import { ref, computed } from 'vue'
-import { provide } from 'vue'
+import { ref, provide, onMounted } from 'vue'
 import AppSidebar from '../components/AppSidebar.vue'
 import AppTopbar from '../components/AppTopbar.vue'
 import AppDrawer from '../components/AppDrawer.vue'
@@ -9,7 +8,6 @@ import AppModal from '../components/AppModal.vue'
 import { useTransacoesStore } from '../stores/transacoes'
 import { useContasStore } from '../stores/contas'
 import { useCategoriasStore } from '../stores/categorias'
-import { onMounted } from 'vue'
 
 const toast = ref(null)
 provide('toast', toast)
@@ -23,9 +21,12 @@ const transacoesStore = useTransacoesStore()
 const contasStore = useContasStore()
 const categoriasStore = useCategoriasStore()
 
-onMounted(() => {
-  contasStore.carregar()
-  categoriasStore.carregar()
+onMounted(async () => {
+  try {
+    await Promise.all([contasStore.carregar(), categoriasStore.carregar()])
+  } catch {
+    // stores will be empty — selects show no options, user can still type
+  }
 })
 
 const quickForm = ref({
@@ -67,8 +68,8 @@ async function salvarQuick() {
       valor: parseFloat(quickForm.value.valor)
     })
     fabOpen.value = false
-  } catch {
-    erro.value = 'Erro ao salvar. Tente novamente.'
+  } catch (e) {
+    erro.value = e?.response?.data?.message || 'Erro ao salvar. Tente novamente.'
   } finally {
     salvando.value = false
   }

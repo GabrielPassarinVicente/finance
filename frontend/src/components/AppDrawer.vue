@@ -1,7 +1,7 @@
 <script setup>
+import { ref, computed } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 import { useAuthStore } from '../stores/auth'
-import { ref } from 'vue'
 
 defineProps({ open: Boolean })
 const emit = defineEmits(['close'])
@@ -36,7 +36,7 @@ function sair() {
   emit('close')
 }
 
-const iniciais = auth.usuario?.nome?.split(' ').map(n => n[0]).slice(0, 2).join('').toUpperCase() || '??'
+const iniciais = computed(() => auth.usuario?.nome?.split(' ').map(n => n[0]).slice(0, 2).join('').toUpperCase() || '??')
 </script>
 
 <template>
