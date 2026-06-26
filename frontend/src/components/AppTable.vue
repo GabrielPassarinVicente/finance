@@ -8,7 +8,8 @@ defineProps({
 </script>
 
 <template>
-  <div class="overflow-x-auto">
+  <!-- Desktop: tabela normal -->
+  <div class="hidden md:block overflow-x-auto">
     <table class="w-full text-sm">
       <thead>
         <tr class="border-b border-gray-200 dark:border-gray-700">
@@ -33,5 +34,25 @@ defineProps({
         </tr>
       </tbody>
     </table>
+  </div>
+
+  <!-- Mobile: cards -->
+  <div class="md:hidden">
+    <div v-if="loading" class="p-6 text-center text-gray-400 text-sm">Carregando...</div>
+    <div v-else-if="!rows?.length" class="p-6 text-center text-gray-400 text-sm">{{ emptyText }}</div>
+    <div v-else v-for="(row, i) in rows" :key="i"
+      class="border-b border-gray-50 dark:border-gray-800 last:border-0">
+      <slot name="mobile-card" :row="row" :index="i">
+        <!-- Fallback genérico -->
+        <div class="px-4 py-3 space-y-1">
+          <div v-for="col in columns.filter(c => c.label)" :key="col.key" class="flex justify-between items-center text-sm">
+            <span class="text-gray-400 text-xs">{{ col.label }}</span>
+            <slot :name="col.key" :row="row" :value="row[col.key]">
+              <span class="text-gray-700 dark:text-gray-300">{{ row[col.key] }}</span>
+            </slot>
+          </div>
+        </div>
+      </slot>
+    </div>
   </div>
 </template>
