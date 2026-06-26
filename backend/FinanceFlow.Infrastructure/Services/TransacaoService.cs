@@ -1,4 +1,4 @@
-﻿using FinanceFlow.Application.DTOs;
+using FinanceFlow.Application.DTOs;
 using FinanceFlow.Application.Interfaces;
 using FinanceFlow.Domain.Entities;
 using FinanceFlow.Infrastructure.Data;
@@ -53,7 +53,8 @@ public class TransacaoService : ITransacaoService
             Tipo = request.Tipo,
             FormaPagamento = request.FormaPagamento,
             Status = request.Status,
-            Observacoes = request.Observacoes
+            Observacoes = request.Observacoes,
+            ComprovanteUrl = request.ComprovanteUrl
         };
         _db.Transacoes.Add(transacao);
         await _db.SaveChangesAsync();
@@ -69,7 +70,7 @@ public class TransacaoService : ITransacaoService
     public async Task<TransacaoResponse> AtualizarAsync(int usuarioId, int id, TransacaoRequest request)
     {
         var transacao = await _db.Transacoes.FirstOrDefaultAsync(t => t.Id == id && t.UsuarioId == usuarioId)
-            ?? throw new KeyNotFoundException("TransaÃ§Ã£o nÃ£o encontrada.");
+            ?? throw new KeyNotFoundException("Transação não encontrada.");
 
         transacao.ContaId = request.ContaId;
         transacao.CategoriaId = request.CategoriaId;
@@ -81,6 +82,7 @@ public class TransacaoService : ITransacaoService
         transacao.FormaPagamento = request.FormaPagamento;
         transacao.Status = request.Status;
         transacao.Observacoes = request.Observacoes;
+        transacao.ComprovanteUrl = request.ComprovanteUrl;
         await _db.SaveChangesAsync();
 
         return await _db.Transacoes
@@ -94,13 +96,13 @@ public class TransacaoService : ITransacaoService
     public async Task ExcluirAsync(int usuarioId, int id)
     {
         var transacao = await _db.Transacoes.FirstOrDefaultAsync(t => t.Id == id && t.UsuarioId == usuarioId)
-            ?? throw new KeyNotFoundException("TransaÃ§Ã£o nÃ£o encontrada.");
+            ?? throw new KeyNotFoundException("Transação não encontrada.");
         _db.Transacoes.Remove(transacao);
         await _db.SaveChangesAsync();
     }
 
     private static TransacaoResponse MapearResponse(Transacao t) =>
         new(t.Id, t.ContaId, t.Conta.Nome, t.CategoriaId, t.Categoria.Nome, t.Categoria.Cor,
-            t.CartaoId, t.Descricao, t.Valor, t.Data, t.Tipo, t.FormaPagamento, t.Status, t.Observacoes, t.CriadoEm);
+            t.CartaoId, t.Descricao, t.Valor, t.Data, t.Tipo, t.FormaPagamento, t.Status,
+            t.Observacoes, t.ComprovanteUrl, t.CriadoEm);
 }
-

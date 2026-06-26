@@ -276,6 +276,9 @@ namespace FinanceFlow.Infrastructure.Migrations
                     b.Property<int?>("CartaoId")
                         .HasColumnType("int");
 
+                    b.Property<string>("ComprovanteUrl")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<int>("CategoriaId")
                         .HasColumnType("int");
 

@@ -16,6 +16,7 @@ public class Transacao
     public FormaPagamento FormaPagamento { get; set; }
     public StatusTransacao Status { get; set; } = StatusTransacao.Pago;
     public string? Observacoes { get; set; }
+    public string? ComprovanteUrl { get; set; }
     public DateTime CriadoEm { get; set; } = DateTime.UtcNow;
 
     public Usuario Usuario { get; set; } = null!;

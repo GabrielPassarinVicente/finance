@@ -78,7 +78,7 @@ public class DashboardService : IDashboardService
             .OrderByDescending(t => t.Data)
             .Take(5)
             .Select(t => new TransacaoResponse(t.Id, t.ContaId, t.Conta.Nome, t.CategoriaId, t.Categoria.Nome, t.Categoria.Cor,
-                t.CartaoId, t.Descricao, t.Valor, t.Data, t.Tipo, t.FormaPagamento, t.Status, t.Observacoes, t.CriadoEm))
+                t.CartaoId, t.Descricao, t.Valor, t.Data, t.Tipo, t.FormaPagamento, t.Status, t.Observacoes, t.ComprovanteUrl, t.CriadoEm))
             .ToListAsync();
 
         // Faturas a vencer em 7 dias

@@ -12,7 +12,8 @@ public record TransacaoRequest(
     TipoTransacao Tipo,
     FormaPagamento FormaPagamento,
     StatusTransacao Status,
-    string? Observacoes
+    string? Observacoes,
+    string? ComprovanteUrl
 );
 
 public record TransacaoResponse(
@@ -30,6 +31,7 @@ public record TransacaoResponse(
     FormaPagamento FormaPagamento,
     StatusTransacao Status,
     string? Observacoes,
+    string? ComprovanteUrl,
     DateTime CriadoEm
 );
 
