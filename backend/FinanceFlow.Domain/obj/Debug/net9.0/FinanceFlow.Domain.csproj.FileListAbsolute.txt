@@ -1,0 +1,11 @@
+C:\Users\Gabriel\Desktop\controle\financeflow\backend\FinanceFlow.Domain\bin\Debug\net9.0\FinanceFlow.Domain.deps.json
+C:\Users\Gabriel\Desktop\controle\financeflow\backend\FinanceFlow.Domain\bin\Debug\net9.0\FinanceFlow.Domain.dll
+C:\Users\Gabriel\Desktop\controle\financeflow\backend\FinanceFlow.Domain\bin\Debug\net9.0\FinanceFlow.Domain.pdb
+C:\Users\Gabriel\Desktop\controle\financeflow\backend\FinanceFlow.Domain\obj\Debug\net9.0\FinanceFlow.Domain.GeneratedMSBuildEditorConfig.editorconfig
+C:\Users\Gabriel\Desktop\controle\financeflow\backend\FinanceFlow.Domain\obj\Debug\net9.0\FinanceFlow.Domain.AssemblyInfoInputs.cache
+C:\Users\Gabriel\Desktop\controle\financeflow\backend\FinanceFlow.Domain\obj\Debug\net9.0\FinanceFlow.Domain.AssemblyInfo.cs
+C:\Users\Gabriel\Desktop\controle\financeflow\backend\FinanceFlow.Domain\obj\Debug\net9.0\FinanceFlow.Domain.csproj.CoreCompileInputs.cache
+C:\Users\Gabriel\Desktop\controle\financeflow\backend\FinanceFlow.Domain\obj\Debug\net9.0\FinanceFlow.Domain.dll
+C:\Users\Gabriel\Desktop\controle\financeflow\backend\FinanceFlow.Domain\obj\Debug\net9.0\refint\FinanceFlow.Domain.dll
+C:\Users\Gabriel\Desktop\controle\financeflow\backend\FinanceFlow.Domain\obj\Debug\net9.0\FinanceFlow.Domain.pdb
+C:\Users\Gabriel\Desktop\controle\financeflow\backend\FinanceFlow.Domain\obj\Debug\net9.0\ref\FinanceFlow.Domain.dll

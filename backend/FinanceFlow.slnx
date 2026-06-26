@@ -1,0 +1,6 @@
+<Solution>
+  <Project Path="FinanceFlow.API/FinanceFlow.API.csproj" />
+  <Project Path="FinanceFlow.Application/FinanceFlow.Application.csproj" />
+  <Project Path="FinanceFlow.Domain/FinanceFlow.Domain.csproj" />
+  <Project Path="FinanceFlow.Infrastructure/FinanceFlow.Infrastructure.csproj" />
+</Solution>
