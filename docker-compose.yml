@@ -25,6 +25,8 @@ services:
       ASPNETCORE_URLS: http://+:5000
     ports:
       - "5000:5000"
+    volumes:
+      - uploads_data:/app/uploads
     depends_on:
       sqlserver:
         condition: service_healthy
@@ -44,3 +46,4 @@ services:
 
 volumes:
   sqlserver_data:
+  uploads_data:
