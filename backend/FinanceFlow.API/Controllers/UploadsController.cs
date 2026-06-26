@@ -31,7 +31,32 @@ public class UploadsController : BaseController
         await using var stream = new FileStream(filePath, FileMode.Create);
         await file.CopyToAsync(stream);
 
-        var url = $"/uploads/{UsuarioId}/{fileName}";
+        var url = $"/api/uploads/{UsuarioId}/{fileName}";
         return Ok(ApiResponse<object>.Ok(new { url }, "Upload realizado."));
+    }
+
+    [HttpGet("{userId:int}/{fileName}")]
+    public IActionResult Download(int userId, string fileName)
+    {
+        if (userId != UsuarioId)
+            return Forbid();
+
+        if (fileName.Contains('/') || fileName.Contains('\\') || fileName.Contains(".."))
+            return BadRequest(ApiResponse<object>.Fail("Nome inválido."));
+
+        var filePath = Path.Combine("/app/uploads", userId.ToString(), fileName);
+        if (!System.IO.File.Exists(filePath))
+            return NotFound(ApiResponse<object>.Fail("Arquivo não encontrado."));
+
+        var ext = Path.GetExtension(fileName).ToLowerInvariant();
+        var contentType = ext switch
+        {
+            ".pdf" => "application/pdf",
+            ".png" => "image/png",
+            ".webp" => "image/webp",
+            _ => "image/jpeg"
+        };
+
+        return PhysicalFile(filePath, contentType);
     }
 }
