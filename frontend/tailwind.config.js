@@ -3,11 +3,7 @@ export default {
   content: ['./index.html', './src/**/*.{vue,js}'],
   darkMode: 'class',
   theme: {
-    extend: {
-      colors: {
-        primary: { DEFAULT: '#6366f1', dark: '#4f46e5' }
-      }
-    }
+    extend: {}
   },
   plugins: []
 }
