@@ -22,4 +22,13 @@ api.interceptors.response.use(
   }
 )
 
+export async function uploadArquivo(file) {
+  const form = new FormData()
+  form.append('file', file)
+  const { data } = await api.post('/uploads', form, {
+    headers: { 'Content-Type': 'multipart/form-data' }
+  })
+  return data.data.url
+}
+
 export default api
