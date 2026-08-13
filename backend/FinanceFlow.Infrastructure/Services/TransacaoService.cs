@@ -41,6 +41,8 @@ public class TransacaoService : ITransacaoService
 
     public async Task<TransacaoResponse> CriarAsync(int usuarioId, TransacaoRequest request)
     {
+        await ValidarPosseAsync(usuarioId, request);
+
         var transacao = new Transacao
         {
             UsuarioId = usuarioId,
@@ -72,6 +74,8 @@ public class TransacaoService : ITransacaoService
         var transacao = await _db.Transacoes.FirstOrDefaultAsync(t => t.Id == id && t.UsuarioId == usuarioId)
             ?? throw new KeyNotFoundException("Transação não encontrada.");
 
+        await ValidarPosseAsync(usuarioId, request);
+
         transacao.ContaId = request.ContaId;
         transacao.CategoriaId = request.CategoriaId;
         transacao.CartaoId = request.CartaoId;
@@ -99,6 +103,24 @@ public class TransacaoService : ITransacaoService
             ?? throw new KeyNotFoundException("Transação não encontrada.");
         _db.Transacoes.Remove(transacao);
         await _db.SaveChangesAsync();
+    }
+
+    private async Task ValidarPosseAsync(int usuarioId, TransacaoRequest request)
+    {
+        var contaValida = await _db.Contas.AnyAsync(c => c.Id == request.ContaId && c.UsuarioId == usuarioId);
+        if (!contaValida)
+            throw new KeyNotFoundException("Conta não encontrada.");
+
+        var categoriaValida = await _db.Categorias.AnyAsync(c => c.Id == request.CategoriaId && c.UsuarioId == usuarioId);
+        if (!categoriaValida)
+            throw new KeyNotFoundException("Categoria não encontrada.");
+
+        if (request.CartaoId.HasValue)
+        {
+            var cartaoValido = await _db.Cartoes.AnyAsync(c => c.Id == request.CartaoId.Value && c.UsuarioId == usuarioId);
+            if (!cartaoValido)
+                throw new KeyNotFoundException("Cartão não encontrado.");
+        }
     }
 
     private static TransacaoResponse MapearResponse(Transacao t) =>

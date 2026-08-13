@@ -28,6 +28,13 @@ public class NotaFiscalService : INotaFiscalService
 
     public async Task<NotaFiscalResponse> CriarAsync(int usuarioId, NotaFiscalRequest request)
     {
+        if (request.TransacaoId.HasValue)
+        {
+            var transacaoValida = await _db.Transacoes.AnyAsync(t => t.Id == request.TransacaoId.Value && t.UsuarioId == usuarioId);
+            if (!transacaoValida)
+                throw new KeyNotFoundException("Transação não encontrada.");
+        }
+
         var nf = new NotaFiscal
         {
             UsuarioId = usuarioId,
@@ -49,7 +56,7 @@ public class NotaFiscalService : INotaFiscalService
     public async Task ExcluirAsync(int usuarioId, int id)
     {
         var nf = await _db.NotasFiscais.FirstOrDefaultAsync(n => n.Id == id && n.UsuarioId == usuarioId)
-            ?? throw new KeyNotFoundException("Nota fiscal nÃ£o encontrada.");
+            ?? throw new KeyNotFoundException("Nota fiscal não encontrada.");
         _db.NotasFiscais.Remove(nf);
         await _db.SaveChangesAsync();
     }

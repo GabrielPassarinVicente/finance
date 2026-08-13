@@ -26,10 +26,16 @@ public class AuthService : IAuthService
     public async Task<AuthResponse> LoginAsync(LoginRequest request)
     {
         var usuario = await _db.Usuarios.FirstOrDefaultAsync(u => u.Email == request.Email.ToLower())
-            ?? throw new UnauthorizedAccessException("Email ou senha invÃ¡lidos.");
+            ?? throw new UnauthorizedAccessException("Email ou senha inválidos.");
 
         if (!VerificarSenha(request.Senha, usuario.SenhaHash))
-            throw new UnauthorizedAccessException("Email ou senha invÃ¡lidos.");
+            throw new UnauthorizedAccessException("Email ou senha inválidos.");
+
+        if (EhHashLegado(usuario.SenhaHash))
+        {
+            usuario.SenhaHash = HashSenha(request.Senha);
+            await _db.SaveChangesAsync();
+        }
 
         return new AuthResponse(GerarToken(usuario), usuario.Nome, usuario.Email, usuario.Id);
     }
@@ -38,7 +44,7 @@ public class AuthService : IAuthService
     {
         var emailJaExiste = await _db.Usuarios.AnyAsync(u => u.Email == request.Email.ToLower());
         if (emailJaExiste)
-            throw new InvalidOperationException("E-mail jÃ¡ cadastrado.");
+            throw new InvalidOperationException("E-mail já cadastrado.");
 
         var usuario = new Usuario
         {
@@ -57,7 +63,7 @@ public class AuthService : IAuthService
 
     private string GerarToken(Usuario usuario)
     {
-        var secret = _config["JWT_SECRET"] ?? throw new InvalidOperationException("JWT_SECRET nÃ£o configurado.");
+        var secret = _config["JWT_SECRET"] ?? throw new InvalidOperationException("JWT_SECRET não configurado.");
         var key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(secret));
         var creds = new SigningCredentials(key, SecurityAlgorithms.HmacSha256);
         var expiry = int.Parse(_config["JWT_EXPIRY_HOURS"] ?? "24");
@@ -78,15 +84,22 @@ public class AuthService : IAuthService
         return new JwtSecurityTokenHandler().WriteToken(token);
     }
 
-    private static string HashSenha(string senha)
+    private static string HashSenha(string senha) =>
+        BCrypt.Net.BCrypt.HashPassword(senha);
+
+    private static bool VerificarSenha(string senha, string hash) =>
+        EhHashLegado(hash) ? HashSenhaLegado(senha) == hash : BCrypt.Net.BCrypt.Verify(senha, hash);
+
+    // Hashes antigos eram SHA-256 sem salt (Base64, sem o prefixo "$2" do BCrypt).
+    // Mantido só para validar contas existentes; o hash é migrado para BCrypt no login seguinte.
+    private static bool EhHashLegado(string hash) => !hash.StartsWith("$2");
+
+    private static string HashSenhaLegado(string senha)
     {
         using var sha256 = SHA256.Create();
         var bytes = Encoding.UTF8.GetBytes(senha);
         var hash = sha256.ComputeHash(bytes);
         return Convert.ToBase64String(hash);
     }
-
-    private static bool VerificarSenha(string senha, string hash) =>
-        HashSenha(senha) == hash;
 }
 
