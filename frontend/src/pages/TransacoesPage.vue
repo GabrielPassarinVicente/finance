@@ -1,5 +1,5 @@
 <script setup>
-import { ref, onMounted, watch } from 'vue'
+import { ref, onMounted, watch, inject } from 'vue'
 import { useTransacoesStore } from '../stores/transacoes'
 import { useContasStore } from '../stores/contas'
 import { useCategoriasStore } from '../stores/categorias'
@@ -7,7 +7,9 @@ import AppModal from '../components/AppModal.vue'
 import AppTable from '../components/AppTable.vue'
 import AppBadge from '../components/AppBadge.vue'
 import { uploadArquivo } from '../services/api'
+import { formatarMoeda, formatarData } from '../utils/format'
 
+const toast = inject('toast')
 const store = useTransacoesStore()
 const contasStore = useContasStore()
 const categoriasStore = useCategoriasStore()
@@ -112,6 +114,7 @@ async function salvar() {
     else await store.criar(form.value)
     modal.value = false
     carregar()
+    toast?.value?.show(editando.value ? 'Transação atualizada.' : 'Transação criada.')
   } catch (e) {
     erro.value = e.response?.data?.message || 'Erro ao salvar.'
   } finally { salvando.value = false }
@@ -121,13 +124,7 @@ async function excluir(id) {
   await store.excluir(id)
   confirmando.value = null
   carregar()
-}
-
-function formatarMoeda(v) {
-  return new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(v || 0)
-}
-function formatarData(d) {
-  return new Date(d).toLocaleDateString('pt-BR')
+  toast?.value?.show('Transação excluída.')
 }
 </script>
 

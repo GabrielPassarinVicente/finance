@@ -1,8 +1,9 @@
 <script setup>
-import { ref, onMounted, computed } from 'vue'
+import { ref, onMounted, computed, inject } from 'vue'
 import { useCategoriasStore } from '../stores/categorias'
 import AppModal from '../components/AppModal.vue'
 
+const toast = inject('toast')
 const store = useCategoriasStore()
 const modal = ref(false)
 const editando = ref(null)
@@ -38,12 +39,14 @@ async function salvar() {
     if (editando.value) await store.atualizar(editando.value.id, form.value)
     else await store.criar(form.value)
     modal.value = false
+    toast?.value?.show(editando.value ? 'Categoria atualizada.' : 'Categoria criada.')
   } catch (e) { erro.value = e.response?.data?.message || 'Erro.' } finally { salvando.value = false }
 }
 
 async function excluir(id) {
   try {
     await store.excluir(id)
+    toast?.value?.show('Categoria excluída.')
   } catch (e) { alert(e.response?.data?.message || 'Erro.') }
   confirmando.value = null
 }

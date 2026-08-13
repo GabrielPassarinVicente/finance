@@ -1,10 +1,12 @@
 <script setup>
-import { ref, onMounted } from 'vue'
+import { ref, onMounted, inject } from 'vue'
 import { useCartoesStore } from '../stores/cartoes'
 import { useContasStore } from '../stores/contas'
 import AppModal from '../components/AppModal.vue'
 import AppTable from '../components/AppTable.vue'
+import { formatarMoeda } from '../utils/format'
 
+const toast = inject('toast')
 const store = useCartoesStore()
 const contasStore = useContasStore()
 
@@ -78,6 +80,7 @@ async function salvar() {
     if (editando.value) await store.atualizar(editando.value.id, form.value)
     else await store.criar(form.value)
     modal.value = false
+    toast?.value?.show(editando.value ? 'Cartão atualizado.' : 'Cartão criado.')
   } catch (e) { erro.value = e.response?.data?.message || 'Erro.' } finally { salvando.value = false }
 }
 
@@ -87,6 +90,7 @@ async function salvarLancamento() {
     await store.adicionarLancamento(formLancamento.value)
     faturaAtual.value = await store.obterFaturaAtual(cartaoSelecionado.value.id)
     formLancamento.value = { faturaId: faturaAtual.value.id, descricao: '', valor: 0, data: new Date().toISOString().split('T')[0], parcelas: 1, numeroParcela: 1 }
+    toast?.value?.show('Lançamento adicionado.')
   } catch (e) { erro.value = 'Erro ao adicionar.' } finally { salvando.value = false }
 }
 
@@ -96,11 +100,8 @@ async function pagarFatura() {
     await store.pagarFatura(formPagamento.value)
     await store.carregar()
     modalPagamento.value = false
+    toast?.value?.show('Fatura paga com sucesso.')
   } catch (e) { erro.value = 'Erro ao pagar.' } finally { salvando.value = false }
-}
-
-function formatarMoeda(v) {
-  return new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(v || 0)
 }
 </script>
 

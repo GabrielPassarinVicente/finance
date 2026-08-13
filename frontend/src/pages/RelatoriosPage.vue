@@ -5,6 +5,7 @@ import { useContasStore } from '../stores/contas'
 import { useCategoriasStore } from '../stores/categorias'
 import AppTable from '../components/AppTable.vue'
 import AppBadge from '../components/AppBadge.vue'
+import { formatarMoeda, formatarData } from '../utils/format'
 
 const contasStore = useContasStore()
 const categoriasStore = useCategoriasStore()
@@ -49,7 +50,7 @@ function exportarCSV() {
   const headers = ['Data', 'Descrição', 'Categoria', 'Conta', 'Tipo', 'Forma Pagamento', 'Valor', 'Status']
   const tiposNome = ['Entrada', 'Saída']
   const rows = transacoes.value.map(t => [
-    new Date(t.data).toLocaleDateString('pt-BR'),
+    formatarData(t.data),
     `"${t.descricao}"`,
     t.categoriaNome,
     t.contaNome,
@@ -66,13 +67,6 @@ function exportarCSV() {
   a.download = `relatorio-${new Date().toISOString().split('T')[0]}.csv`
   a.click()
   URL.revokeObjectURL(url)
-}
-
-function formatarMoeda(v) {
-  return new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(v || 0)
-}
-function formatarData(d) {
-  return new Date(d).toLocaleDateString('pt-BR')
 }
 </script>
 

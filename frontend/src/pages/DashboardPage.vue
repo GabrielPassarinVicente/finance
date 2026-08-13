@@ -3,6 +3,7 @@ import { ref, onMounted, computed } from 'vue'
 import api from '../services/api'
 import AppChart from '../components/AppChart.vue'
 import AppBadge from '../components/AppBadge.vue'
+import { formatarMoeda, formatarData } from '../utils/format'
 
 const dados = ref(null)
 const carregando = ref(true)
@@ -35,14 +36,6 @@ const graficoPizza = computed(() => {
     }]
   }
 })
-
-function formatarMoeda(v) {
-  return new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(v || 0)
-}
-
-function formatarData(d) {
-  return new Date(d).toLocaleDateString('pt-BR')
-}
 </script>
 
 <template>

@@ -1,42 +1,15 @@
 <script setup>
-import { ref, computed } from 'vue'
-import { useRouter, useRoute } from 'vue-router'
-import { useAuthStore } from '../stores/auth'
+import { useAppMenu } from '../composables/useAppMenu'
 
 defineProps({ open: Boolean })
 const emit = defineEmits(['close'])
 
-const router = useRouter()
-const route = useRoute()
-const auth = useAuthStore()
-const darkMode = ref(document.documentElement.classList.contains('dark'))
-
-const menu = [
-  { nome: 'Dashboard', rota: '/', icone: '📊' },
-  { nome: 'Contas', rota: '/contas', icone: '🏦' },
-  { nome: 'Transações', rota: '/transacoes', icone: '↔️' },
-  { nome: 'Cartões', rota: '/cartoes', icone: '💳' },
-  { nome: 'Categorias', rota: '/categorias', icone: '🏷️' },
-  { nome: 'Notas Fiscais', rota: '/notas-fiscais', icone: '🧾' },
-  { nome: 'Relatórios', rota: '/relatorios', icone: '📈' },
-]
-
-function ativo(rota) {
-  return rota === '/' ? route.path === '/' : route.path.startsWith(rota)
-}
-
-function toggleDark() {
-  darkMode.value = !darkMode.value
-  document.documentElement.classList.toggle('dark', darkMode.value)
-}
+const { menu, auth, darkMode, ativo, toggleDark, sair: sairBase, iniciais } = useAppMenu()
 
 function sair() {
-  auth.logout()
-  router.push('/login')
+  sairBase()
   emit('close')
 }
-
-const iniciais = computed(() => auth.usuario?.nome?.split(' ').map(n => n[0]).slice(0, 2).join('').toUpperCase() || '??')
 </script>
 
 <template>

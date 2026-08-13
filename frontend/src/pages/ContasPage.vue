@@ -1,9 +1,11 @@
 <script setup>
-import { ref, onMounted } from 'vue'
+import { ref, onMounted, inject } from 'vue'
 import { useContasStore } from '../stores/contas'
 import AppModal from '../components/AppModal.vue'
 import AppTable from '../components/AppTable.vue'
+import { formatarMoeda } from '../utils/format'
 
+const toast = inject('toast')
 const store = useContasStore()
 const modal = ref(false)
 const editando = ref(null)
@@ -45,6 +47,7 @@ async function salvar() {
     if (editando.value) await store.atualizar(editando.value.id, form.value)
     else await store.criar(form.value)
     modal.value = false
+    toast?.value?.show(editando.value ? 'Conta atualizada.' : 'Conta criada.')
   } catch (e) {
     erro.value = e.response?.data?.message || 'Erro ao salvar.'
   } finally { salvando.value = false }
@@ -53,10 +56,7 @@ async function salvar() {
 async function excluir(id) {
   await store.excluir(id)
   confirmando.value = null
-}
-
-function formatarMoeda(v) {
-  return new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(v || 0)
+  toast?.value?.show('Conta excluída.')
 }
 </script>
 

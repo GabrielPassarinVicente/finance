@@ -1,9 +1,11 @@
 <script setup>
-import { ref, onMounted } from 'vue'
+import { ref, onMounted, inject } from 'vue'
 import api from '../services/api'
 import AppModal from '../components/AppModal.vue'
 import AppTable from '../components/AppTable.vue'
+import { formatarMoeda, formatarData } from '../utils/format'
 
+const toast = inject('toast')
 const notas = ref([])
 const carregando = ref(false)
 const modal = ref(false)
@@ -56,6 +58,7 @@ async function salvar() {
     await api.post('/notas-fiscais', form.value)
     modal.value = false
     await carregar()
+    toast?.value?.show('Nota fiscal registrada.')
   } catch (e) { erro.value = e.response?.data?.message || 'Erro.' } finally { salvando.value = false }
 }
 
@@ -63,13 +66,7 @@ async function excluir(id) {
   if (!confirm('Excluir esta nota fiscal?')) return
   await api.delete(`/notas-fiscais/${id}`)
   await carregar()
-}
-
-function formatarMoeda(v) {
-  return new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(v || 0)
-}
-function formatarData(d) {
-  return new Date(d).toLocaleDateString('pt-BR')
+  toast?.value?.show('Nota fiscal excluída.')
 }
 </script>
 

@@ -68,6 +68,7 @@ async function salvarQuick() {
       valor: parseFloat(quickForm.value.valor)
     })
     fabOpen.value = false
+    toast.value?.show('Transação criada.')
   } catch (e) {
     erro.value = e?.response?.data?.message || 'Erro ao salvar. Tente novamente.'
   } finally {
