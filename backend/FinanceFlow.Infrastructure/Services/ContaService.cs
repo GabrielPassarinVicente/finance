@@ -19,13 +19,19 @@ public class ContaService : IContaService
             .Where(c => c.UsuarioId == usuarioId && c.Ativa)
             .ToListAsync();
 
-        var result = new List<ContaResponse>();
-        foreach (var conta in contas)
-        {
-            var saldoAtual = await CalcularSaldoAsync(conta.Id);
-            result.Add(MapearContaResponse(conta, saldoAtual));
-        }
-        return result;
+        var contaIds = contas.Select(c => c.Id).ToList();
+        var movimentosPorConta = await _db.Transacoes
+            .Where(t => contaIds.Contains(t.ContaId) && t.Status == StatusTransacao.Pago)
+            .GroupBy(t => t.ContaId)
+            .Select(g => new
+            {
+                ContaId = g.Key,
+                Entradas = g.Sum(t => t.Tipo == TipoTransacao.Entrada ? t.Valor : 0),
+                Saidas = g.Sum(t => t.Tipo == TipoTransacao.Saida ? t.Valor : 0)
+            })
+            .ToDictionaryAsync(x => x.ContaId, x => x.Entradas - x.Saidas);
+
+        return contas.Select(c => MapearContaResponse(c, c.SaldoInicial + movimentosPorConta.GetValueOrDefault(c.Id)));
     }
 
     public async Task<ContaResponse> CriarAsync(int usuarioId, ContaRequest request)
@@ -46,34 +52,36 @@ public class ContaService : IContaService
     public async Task<ContaResponse> AtualizarAsync(int usuarioId, int id, ContaRequest request)
     {
         var conta = await _db.Contas.FirstOrDefaultAsync(c => c.Id == id && c.UsuarioId == usuarioId)
-            ?? throw new KeyNotFoundException("Conta nÃ£o encontrada.");
+            ?? throw new KeyNotFoundException("Conta não encontrada.");
         conta.Nome = request.Nome;
         conta.Banco = request.Banco;
         conta.Tipo = request.Tipo;
         conta.SaldoInicial = request.SaldoInicial;
         await _db.SaveChangesAsync();
-        var saldoAtual = await CalcularSaldoAsync(conta.Id);
+        var saldoAtual = await CalcularSaldoAsync(conta);
         return MapearContaResponse(conta, saldoAtual);
     }
 
     public async Task ExcluirAsync(int usuarioId, int id)
     {
         var conta = await _db.Contas.FirstOrDefaultAsync(c => c.Id == id && c.UsuarioId == usuarioId)
-            ?? throw new KeyNotFoundException("Conta nÃ£o encontrada.");
+            ?? throw new KeyNotFoundException("Conta não encontrada.");
         conta.Ativa = false;
         await _db.SaveChangesAsync();
     }
 
-    private async Task<decimal> CalcularSaldoAsync(int contaId)
+    private async Task<decimal> CalcularSaldoAsync(Conta conta)
     {
-        var conta = await _db.Contas.FindAsync(contaId);
-        if (conta == null) return 0;
-        var movimentos = await _db.Transacoes
-            .Where(t => t.ContaId == contaId && t.Status == StatusTransacao.Pago)
-            .ToListAsync();
-        var totalEntradas = movimentos.Where(t => t.Tipo == TipoTransacao.Entrada).Sum(t => t.Valor);
-        var totalSaidas = movimentos.Where(t => t.Tipo == TipoTransacao.Saida).Sum(t => t.Valor);
-        return conta.SaldoInicial + totalEntradas - totalSaidas;
+        var movimento = await _db.Transacoes
+            .Where(t => t.ContaId == conta.Id && t.Status == StatusTransacao.Pago)
+            .GroupBy(t => 1)
+            .Select(g => new
+            {
+                Entradas = g.Sum(t => t.Tipo == TipoTransacao.Entrada ? t.Valor : 0),
+                Saidas = g.Sum(t => t.Tipo == TipoTransacao.Saida ? t.Valor : 0)
+            })
+            .FirstOrDefaultAsync();
+        return conta.SaldoInicial + (movimento?.Entradas ?? 0) - (movimento?.Saidas ?? 0);
     }
 
     private static ContaResponse MapearContaResponse(Conta c, decimal saldoAtual) =>

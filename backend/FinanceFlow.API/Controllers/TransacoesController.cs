@@ -39,22 +39,14 @@ public class TransacoesController : BaseController
     [HttpPut("{id}")]
     public async Task<IActionResult> Atualizar(int id, [FromBody] TransacaoRequest request)
     {
-        try
-        {
-            var result = await _service.AtualizarAsync(UsuarioId, id, request);
-            return Ok(ApiResponse<TransacaoResponse>.Ok(result));
-        }
-        catch (KeyNotFoundException ex) { return NotFound(ApiResponse<TransacaoResponse>.Fail(ex.Message)); }
+        var result = await _service.AtualizarAsync(UsuarioId, id, request);
+        return Ok(ApiResponse<TransacaoResponse>.Ok(result));
     }
 
     [HttpDelete("{id}")]
     public async Task<IActionResult> Excluir(int id)
     {
-        try
-        {
-            await _service.ExcluirAsync(UsuarioId, id);
-            return Ok(ApiResponse<object>.Ok(null!, "Transação excluída."));
-        }
-        catch (KeyNotFoundException ex) { return NotFound(ApiResponse<object>.Fail(ex.Message)); }
+        await _service.ExcluirAsync(UsuarioId, id);
+        return Ok(ApiResponse<object>.Ok(null!, "Transação excluída."));
     }
 }

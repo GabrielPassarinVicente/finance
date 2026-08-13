@@ -31,11 +31,7 @@ public class NotasFiscaisController : BaseController
     [HttpDelete("{id}")]
     public async Task<IActionResult> Excluir(int id)
     {
-        try
-        {
-            await _service.ExcluirAsync(UsuarioId, id);
-            return Ok(ApiResponse<object>.Ok(null!, "Nota fiscal excluída."));
-        }
-        catch (KeyNotFoundException ex) { return NotFound(ApiResponse<object>.Fail(ex.Message)); }
+        await _service.ExcluirAsync(UsuarioId, id);
+        return Ok(ApiResponse<object>.Ok(null!, "Nota fiscal excluída."));
     }
 }

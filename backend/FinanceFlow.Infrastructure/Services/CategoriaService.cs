@@ -36,7 +36,9 @@ public class CategoriaService : ICategoriaService
     public async Task<CategoriaResponse> AtualizarAsync(int usuarioId, int id, CategoriaRequest request)
     {
         var cat = await _db.Categorias.FirstOrDefaultAsync(c => c.Id == id && c.UsuarioId == usuarioId)
-            ?? throw new KeyNotFoundException("Categoria nÃ£o encontrada.");
+            ?? throw new KeyNotFoundException("Categoria não encontrada.");
+        if (cat.Padrao && cat.Nome != request.Nome)
+            throw new InvalidOperationException("Categorias padrão não podem ser renomeadas.");
         cat.Nome = request.Nome;
         cat.Tipo = request.Tipo;
         cat.Cor = request.Cor;
@@ -48,9 +50,9 @@ public class CategoriaService : ICategoriaService
     public async Task ExcluirAsync(int usuarioId, int id)
     {
         var cat = await _db.Categorias.FirstOrDefaultAsync(c => c.Id == id && c.UsuarioId == usuarioId)
-            ?? throw new KeyNotFoundException("Categoria nÃ£o encontrada.");
+            ?? throw new KeyNotFoundException("Categoria não encontrada.");
         if (cat.Padrao)
-            throw new InvalidOperationException("Categorias padrÃ£o nÃ£o podem ser excluÃ­das.");
+            throw new InvalidOperationException("Categorias padrão não podem ser excluídas.");
         _db.Categorias.Remove(cat);
         await _db.SaveChangesAsync();
     }

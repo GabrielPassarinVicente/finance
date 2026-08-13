@@ -33,7 +33,7 @@ public class CartaoService : ICartaoService
     public async Task<CartaoResponse> CriarAsync(int usuarioId, CartaoRequest request)
     {
         var conta = await _db.Contas.FirstOrDefaultAsync(c => c.Id == request.ContaId && c.UsuarioId == usuarioId)
-            ?? throw new KeyNotFoundException("Conta nÃ£o encontrada.");
+            ?? throw new KeyNotFoundException("Conta não encontrada.");
 
         var cartao = new Cartao
         {
@@ -54,7 +54,7 @@ public class CartaoService : ICartaoService
     public async Task<CartaoResponse> AtualizarAsync(int usuarioId, int id, CartaoRequest request)
     {
         var cartao = await _db.Cartoes.Include(c => c.Conta).FirstOrDefaultAsync(c => c.Id == id && c.UsuarioId == usuarioId)
-            ?? throw new KeyNotFoundException("CartÃ£o nÃ£o encontrado.");
+            ?? throw new KeyNotFoundException("Cartão não encontrado.");
         cartao.Nome = request.Nome;
         cartao.Bandeira = request.Bandeira;
         cartao.LimiteTotal = request.LimiteTotal;
@@ -68,7 +68,7 @@ public class CartaoService : ICartaoService
     public async Task ExcluirAsync(int usuarioId, int id)
     {
         var cartao = await _db.Cartoes.FirstOrDefaultAsync(c => c.Id == id && c.UsuarioId == usuarioId)
-            ?? throw new KeyNotFoundException("CartÃ£o nÃ£o encontrado.");
+            ?? throw new KeyNotFoundException("Cartão não encontrado.");
         cartao.Ativo = false;
         await _db.SaveChangesAsync();
     }
@@ -76,7 +76,7 @@ public class CartaoService : ICartaoService
     public async Task<FaturaResponse> ObterFaturaAtualAsync(int usuarioId, int cartaoId)
     {
         var cartao = await _db.Cartoes.FirstOrDefaultAsync(c => c.Id == cartaoId && c.UsuarioId == usuarioId)
-            ?? throw new KeyNotFoundException("CartÃ£o nÃ£o encontrado.");
+            ?? throw new KeyNotFoundException("Cartão não encontrado.");
         var hoje = DateTime.Today;
         var mes = hoje.Month;
         var ano = hoje.Year;
@@ -87,7 +87,7 @@ public class CartaoService : ICartaoService
     public async Task<IEnumerable<FaturaResponse>> ListarFaturasAsync(int usuarioId, int cartaoId)
     {
         var cartao = await _db.Cartoes.FirstOrDefaultAsync(c => c.Id == cartaoId && c.UsuarioId == usuarioId)
-            ?? throw new KeyNotFoundException("CartÃ£o nÃ£o encontrado.");
+            ?? throw new KeyNotFoundException("Cartão não encontrado.");
         var faturas = await _db.FaturasCartao
             .Include(f => f.Lancamentos)
             .Where(f => f.CartaoId == cartaoId)
@@ -101,7 +101,7 @@ public class CartaoService : ICartaoService
     {
         var fatura = await _db.FaturasCartao.Include(f => f.Cartao)
             .FirstOrDefaultAsync(f => f.Id == request.FaturaId && f.Cartao.UsuarioId == usuarioId)
-            ?? throw new KeyNotFoundException("Fatura nÃ£o encontrada.");
+            ?? throw new KeyNotFoundException("Fatura não encontrada.");
 
         var lancamento = new LancamentoCartao
         {
@@ -122,15 +122,16 @@ public class CartaoService : ICartaoService
     {
         var fatura = await _db.FaturasCartao.Include(f => f.Cartao)
             .FirstOrDefaultAsync(f => f.Id == request.FaturaId && f.Cartao.UsuarioId == usuarioId)
-            ?? throw new KeyNotFoundException("Fatura nÃ£o encontrada.");
+            ?? throw new KeyNotFoundException("Fatura não encontrada.");
 
         var conta = await _db.Contas.FirstOrDefaultAsync(c => c.Id == request.ContaDebitoId && c.UsuarioId == usuarioId)
-            ?? throw new KeyNotFoundException("Conta nÃ£o encontrada.");
+            ?? throw new KeyNotFoundException("Conta não encontrada.");
 
         var categoriaId = await _db.Categorias
             .Where(c => c.UsuarioId == usuarioId && c.Nome == "Outros")
-            .Select(c => c.Id)
-            .FirstOrDefaultAsync();
+            .Select(c => (int?)c.Id)
+            .FirstOrDefaultAsync()
+            ?? throw new KeyNotFoundException("Categoria \"Outros\" não encontrada.");
 
         var transacao = new Transacao
         {

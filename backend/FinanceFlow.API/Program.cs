@@ -1,4 +1,5 @@
 using System.Text;
+using FinanceFlow.API.Middleware;
 using FinanceFlow.Application.Interfaces;
 using FinanceFlow.Infrastructure.Data;
 using FinanceFlow.Infrastructure.Services;
@@ -79,6 +80,8 @@ using (var scope = app.Services.CreateScope())
     var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
     db.Database.Migrate();
 }
+
+app.UseMiddleware<ExceptionHandlingMiddleware>();
 
 app.UseSwagger();
 app.UseSwaggerUI();

@@ -17,28 +17,14 @@ public class AuthController : ControllerBase
     [HttpPost("login")]
     public async Task<IActionResult> Login([FromBody] LoginRequest request)
     {
-        try
-        {
-            var result = await _authService.LoginAsync(request);
-            return Ok(ApiResponse<AuthResponse>.Ok(result, "Login realizado com sucesso."));
-        }
-        catch (UnauthorizedAccessException ex)
-        {
-            return Unauthorized(ApiResponse<AuthResponse>.Fail(ex.Message));
-        }
+        var result = await _authService.LoginAsync(request);
+        return Ok(ApiResponse<AuthResponse>.Ok(result, "Login realizado com sucesso."));
     }
 
     [HttpPost("cadastro")]
     public async Task<IActionResult> Cadastro([FromBody] CadastroRequest request)
     {
-        try
-        {
-            var result = await _authService.CadastrarAsync(request);
-            return Created("", ApiResponse<AuthResponse>.Ok(result, "Cadastro realizado com sucesso."));
-        }
-        catch (InvalidOperationException ex)
-        {
-            return BadRequest(ApiResponse<AuthResponse>.Fail(ex.Message));
-        }
+        var result = await _authService.CadastrarAsync(request);
+        return Created("", ApiResponse<AuthResponse>.Ok(result, "Cadastro realizado com sucesso."));
     }
 }
